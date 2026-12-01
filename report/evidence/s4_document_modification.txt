@@ -1,0 +1,29 @@
+# Scenario 4: the stored exam paper is changed outside ExamVault
+# ExamVault Part 3 evidence, 2026-11-21 16:29. Own application, controlled test accounts and data.
+
+CHECK PASS: HOD downloads the genuine paper: expected True, actual True
+SCREENSHOT: evidence/s4_0_genuine_download.png
+
+4a. One bit of the stored file is flipped directly on disk.
+CHECK PASS: download of the changed file: expected True, actual True
+SCREENSHOT: evidence/s4a_tampered_download.png
+[teacher] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/versions/1/content  ->  409  {"detail":"Integrity check failed: the stored file was changed outside ExamVault"}
+CHECK PASS: server status for the changed file: expected 409, actual 409
+SCREENSHOT: evidence/s4a_admin_integrity_scan.png
+
+4b. An insider with database AND storage write access swaps in a forged paper for the HOD,
+    encrypted correctly for the HOD, with the stored hash updated, signed with the insider's own key.
+[hod] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/versions/1/content  ->  200  <94 bytes, application/octet-stream>
+CHECK PASS: server-side hash check on the forged file (insider updated the hash): expected 200, actual 200
+CHECK PASS: HOD's browser rejects the forged paper: expected True, actual True
+SCREENSHOT: evidence/s4b_forged_paper_rejected.png
+Client report recorded by the server:
+seq  action             outcome  details                                                     
+117  SIGNATURE_INVALID  error    {'version': 1, 'problem': 'signature_invalid', 'where': 'cli
+
+4c. Stronger insider: also replaces the teacher's public signing key in the users table.
+CHECK PASS: HOD's browser (teacher's key pinned earlier) warns that the key changed: expected True, actual True
+SCREENSHOT: evidence/s4c_key_change_warning.png
+CHECK PASS: LIMITATION: a browser that never pinned the teacher's key accepts the forgery: expected True, actual True
+SCREENSHOT: evidence/s4c_limitation_unpinned_browser.png
+(original file, rows and key restored)

@@ -1,0 +1,37 @@
+# Scenario 2: the TA swaps their own document id for the paper's id
+# ExamVault Part 3 evidence, 2026-11-21 16:29. Own application, controlled test accounts and data.
+
+Own document first (allowed):
+[ta] GET /api/documents/422a6c53-b195-4d02-921d-88f790d77a9b  ->  200  {"id":"422a6c53-b195-4d02-921d-88f790d77a9b","role":"owner","owner_email":"ta.ali@examvault.test","current_version":1,"expires_at":null,"needs_rotation":false,"versions":[{"version":1,"size":56,"nonce":"NNHZdQos6qu+usLC","enc_metadata":"/cxPPS4cf4MGmtOOuG5x7Lr
+CHECK PASS: own document: expected 200, actual 200
+
+Same requests with the exam paper's id:
+[ta] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b  ->  404  {"detail":"Document not found"}
+[ta] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/versions/1/content  ->  404  {"detail":"Document not found"}
+[ta] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/members  ->  404  {"detail":"Document not found"}
+[ta] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/history  ->  404  {"detail":"Document not found"}
+[ta] POST /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/shares  ->  404  {"detail":"Document not found"}
+[ta] POST /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/versions  ->  404  {"detail":"Document not found"}
+[ta] DELETE /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/shares/a167ec0c-59d1-4c1c-a26d-de9cd6be1889  ->  404  {"detail":"Document not found"}
+[ta] DELETE /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b  ->  404  {"detail":"Document not found"}
+CHECK PASS: status of all 8 swapped-id requests: expected [404, 404, 404, 404, 404, 404, 404, 404], actual [404, 404, 404, 404, 404, 404, 404, 404]
+
+Forbidden document vs. a document that does not exist:
+[ta] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b  ->  404  {"detail":"Document not found"}
+[ta] GET /api/documents/ade2e198-cf67-4720-8ef6-b7cb56411ddb  ->  404  {"detail":"Document not found"}
+CHECK PASS: forbidden and missing give identical answers: expected True, actual True
+[ta] GET /api/documents/ab07c345-a83d-4655-be04-6fe06c8dcb4a  ->  404  {"detail":"Document not found"}
+[ta] GET /api/documents/1faf9fd8-c04a-485a-8119-c1dd33aa1c29  ->  404  {"detail":"Document not found"}
+[ta] GET /api/documents/33ed8947-414a-4811-94cd-8adfe56c7447  ->  404  {"detail":"Document not found"}
+[ta] GET /api/documents/7467904f-7921-4ce0-befb-3a87ac77602b  ->  404  {"detail":"Document not found"}
+[admin] GET /api/admin/alerts  ->  200  {"id_enumeration":[{"actor_email":"ta.ali@examvault.test","first_seen":"2026-11-21T11:29:11.870209+00:00","count":16}],"bulk_download":[],"access_after_revocation":[],"login_after_failures":[],"new_ip_login":[],"late_night_access":[],"tampering":[],"admin_self
+
+id_enumeration alert: [{"actor_email": "ta.ali@examvault.test", "first_seen": "2026-11-21T11:29:11.870209+00:00", "count": 16}]
+CHECK PASS: enumeration alert names the TA: expected True, actual True
+SCREENSHOT: evidence/s2_admin_alerts.png
+
+Timing side channels (Part 1 L-3.3): median of 25 requests (4 for login, to stay below the lockout), server Argon2 at production settings:
+  prelogin: existing vs unknown email               5.5 ms vs     6.4 ms  (difference   0.8 ms)
+  login: wrong password vs unknown account         77.2 ms vs    78.2 ms  (difference   0.9 ms)
+  login: locked account vs unknown account         68.2 ms vs    78.2 ms  (difference   9.9 ms)
+  document: forbidden vs non-existent id           34.0 ms vs    31.1 ms  (difference   2.9 ms)

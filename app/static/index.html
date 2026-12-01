@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExamVault</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css" integrity="{{SRI:style.css}}">
+  <!-- integrity hashes are filled in by the server (Subresource Integrity, Part 1 L-2.1) -->
+  <script src="/static/vendor/argon2.umd.min.js" integrity="{{SRI:vendor/argon2.umd.min.js}}"></script>
+  <link rel="modulepreload" href="/static/crypto.js" integrity="{{SRI:crypto.js}}">
+  <script type="module" src="/static/app.js" integrity="{{SRI:app.js}}"></script>
+</head>
+<body>
+<header>
+  <div class="brand">Exam<span>Vault</span></div>
+  <div id="whoami" hidden>
+    <span id="me-email"></span> <span id="me-role" class="pill"></span>
+    <button id="btn-account" class="link">Account</button>
+    <button id="btn-logout" class="link">Log out</button>
+  </div>
+</header>
+
+<main>
+  <div id="flash" role="status" aria-live="polite" hidden></div>
+
+  <!-- Login, register, or recover -->
+  <section id="view-auth" hidden>
+    <p class="tagline">Exam papers that only the right people can ever read. Not even the IT administrator.</p>
+    <nav class="tabs" role="tablist">
+      <button data-tab="login" class="active">Log in</button>
+      <button data-tab="register">Register</button>
+      <button data-tab="recover">Forgot password</button>
+    </nav>
+    <form id="form-login" class="card">
+      <label>Email <input name="email" type="email" required autocomplete="username"></label>
+      <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+      <label id="totp-row" hidden>Authenticator code <input name="totp" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
+      <button type="submit">Log in</button>
+    </form>
+    <form id="form-register" class="card" hidden>
+      <label>University email <input name="email" type="email" required autocomplete="username"></label>
+      <label>Password (at least 12 characters) <input name="password" type="password" required minlength="12" autocomplete="new-password"></label>
+      <label>Repeat password <input name="password2" type="password" required minlength="12" autocomplete="new-password"></label>
+      <p class="hint">Your password never leaves this browser. It protects your private keys, so the server and administrators cannot read your papers.</p>
+      <button type="submit">Create account</button>
+    </form>
+    <form id="form-recover" class="card" hidden>
+      <label>Email <input name="email" type="email" required autocomplete="username"></label>
+      <label>Recovery code <input name="code" required placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"></label>
+      <label>New password <input name="password" type="password" required minlength="12" autocomplete="new-password"></label>
+      <button type="submit">Reset password</button>
+    </form>
+  </section>
+
+  <!-- Unlock after a page reload: the session is still valid but keys were only in memory -->
+  <section id="view-unlock" hidden>
+    <form id="form-unlock" class="card">
+      <h2>Unlock your keys</h2>
+      <p class="hint">Your private keys are kept only in memory, so a reload needs your password again.</p>
+      <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+      <button type="submit">Unlock</button>
+    </form>
+  </section>
+
+  <!-- Shown once: recovery code -->
+  <section id="view-recovery" hidden>
+    <div class="card warn">
+      <h2>Save your recovery code</h2>
+      <p>This is the only way back in if you forget your password. ExamVault cannot recover your papers for you. Write it down and keep it offline.</p>
+      <p id="recovery-code" class="code"></p>
+      <button id="btn-recovery-done">I have saved it</button>
+    </div>
+  </section>
+
+  <!-- MFA setup -->
+  <section id="view-mfa" hidden>
+    <form id="form-mfa" class="card">
+      <h2>Set up two-factor authentication</h2>
+      <p>Add this key to an authenticator app (Google Authenticator, Microsoft Authenticator, Aegis), then enter the 6-digit code.</p>
+      <p id="mfa-secret" class="code"></p>
+      <label>Code <input name="code" inputmode="numeric" maxlength="6" required></label>
+      <button type="submit">Turn on</button>
+      <button type="button" id="btn-mfa-later" class="secondary">Later</button>
+    </form>
+  </section>
+
+  <!-- Account -->
+  <section id="view-account" hidden>
+    <form id="form-password" class="card">
+      <h2>Change password</h2>
+      <label>Current password <input name="old" type="password" required autocomplete="current-password"></label>
+      <label>New password <input name="password" type="password" required minlength="12" autocomplete="new-password"></label>
+      <button type="submit">Change password</button>
+    </form>
+    <div class="card">
+      <h2>Your key fingerprint</h2>
+      <p class="hint">Others can compare this with what they see when they share a paper with you.</p>
+      <p id="my-fingerprint" class="code"></p>
+      <button id="btn-mfa-setup" class="secondary">Set up two-factor authentication</button>
+      <button id="btn-account-back" class="secondary">Back</button>
+    </div>
+  </section>
+
+  <!-- Documents -->
+  <section id="view-docs" hidden>
+    <nav class="tabs" id="main-tabs">
+      <button data-main="docs" class="active">Exam papers</button>
+      <button data-main="admin" id="tab-admin" hidden>Administration</button>
+    </nav>
+    <div id="panel-docs">
+      <form id="form-upload" class="card row">
+        <label>Upload a new paper <input name="file" type="file" required></label>
+        <button type="submit">Encrypt and upload</button>
+      </form>
+      <table class="list">
+        <thead><tr><th>Paper</th><th>Your role</th><th>Owner</th><th>Version</th><th>Access until</th><th></th></tr></thead>
+        <tbody id="doc-rows"></tbody>
+      </table>
+      <p id="no-docs" class="hint" hidden>No papers yet.</p>
+    </div>
+    <div id="panel-admin" hidden>
+      <div class="card row">
+        <button id="btn-verify">Verify audit chain</button>
+        <button id="btn-checkpoint" class="secondary">Write checkpoint</button>
+        <button id="btn-scan" class="secondary">Integrity scan of stored files</button>
+        <button id="btn-alerts" class="secondary">Show alerts</button>
+      </div>
+      <pre id="admin-result" class="result" hidden></pre>
+      <h2>Users</h2>
+      <table class="list"><thead><tr><th>Email</th><th>Role</th><th>Status</th><th>MFA</th><th>Sessions</th><th></th></tr></thead>
+        <tbody id="user-rows"></tbody></table>
+      <h2>Audit log</h2>
+      <form id="form-audit" class="row">
+        <input name="filter_actor" placeholder="user email">
+        <input name="filter_target" placeholder="document id">
+        <input name="filter_action" placeholder="action, e.g. ACCESS_DENIED">
+        <select name="filter_outcome"><option value="">any outcome</option><option>success</option><option>deny</option><option>error</option></select>
+        <button type="submit">Search</button>
+      </form>
+      <table class="list small"><thead><tr><th>#</th><th>Time</th><th>User</th><th>Action</th><th>Outcome</th><th>Target</th><th>IP</th><th>Details</th></tr></thead>
+        <tbody id="audit-rows"></tbody></table>
+    </div>
+  </section>
+
+  <!-- One document -->
+  <section id="view-doc" hidden>
+    <button id="btn-doc-back" class="link">&larr; All papers</button>
+    <h2 id="doc-title"></h2>
+    <p id="doc-sub" class="hint"></p>
+    <div id="rotation-banner" class="card warn" hidden>
+      <p>Someone's access was removed. Re-encrypt this paper with a new key so the removed person cannot open future copies.</p>
+      <button id="btn-rotate">Re-encrypt now</button>
+    </div>
+    <h3>Versions</h3>
+    <table class="list"><thead><tr><th>Version</th><th>Uploaded by</th><th>Date</th><th>Size</th><th></th></tr></thead>
+      <tbody id="version-rows"></tbody></table>
+    <form id="form-new-version" class="card row" hidden>
+      <label>Upload a corrected version <input name="file" type="file" required></label>
+      <button type="submit">Encrypt and upload</button>
+    </form>
+    <div id="owner-tools" hidden>
+      <h3>People with access</h3>
+      <table class="list"><thead><tr><th>Email</th><th>Role</th><th>Until</th><th>Key fingerprint</th><th></th></tr></thead>
+        <tbody id="member-rows"></tbody></table>
+      <form id="form-share" class="card row">
+        <input name="email" type="email" placeholder="colleague@uni.edu" required>
+        <select name="role"><option value="viewer">viewer (read only)</option><option value="editor">editor (can upload versions)</option></select>
+        <label>Access until <input name="expires" type="datetime-local"></label>
+        <button type="submit">Share</button>
+      </form>
+      <h3>Access history</h3>
+      <table class="list small"><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Outcome</th><th>Details</th></tr></thead>
+        <tbody id="history-rows"></tbody></table>
+      <p><button id="btn-delete" class="danger">Delete this paper</button></p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

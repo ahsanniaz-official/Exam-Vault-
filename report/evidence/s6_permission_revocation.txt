@@ -1,0 +1,40 @@
+# Scenario 6: a TA is removed from the course; the print office's access expires
+# ExamVault Part 3 evidence, 2026-11-21 16:29. Own application, controlled test accounts and data.
+
+[teacher] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b  ->  200  {"id":"e4299605-7bec-4c53-a236-cbbf1d97499b","role":"owner","owner_email":"dr.teacher@examvault.test","current_version":1,"expires_at":null,"needs_rotation":false,"versions":[{"version":1,"size":141,"nonce":"WWE+T2MhYzAmBNDN","enc_metadata":"lMPDk5N79wjc/IOXyt
+[teacher] GET /api/users/lookup?email=ta.ali%40examvault.test  ->  200  {"id":"6630a9d2-e6fd-47b4-95c8-6cd4b4ab22ca","email":"ta.ali@examvault.test","enc_pub":"MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAqvwBphxcT5Drs9Uqo40AH/febfMp9n6SpxlgjGLmd8cPaWd+bG9RuWUuQLv7wWaJDLmNQoQI7QNv3cbPV026bZYQ5u0Ihb19d+z2z0PkMbx72fKFnKPpFNjprJuhl/I0
+[teacher] POST /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/shares  ->  200  {"ok":true,"grant_id":"433b6817-c00a-4e2a-a691-52b992d24175"}
+[ta] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b  ->  200  {"id":"e4299605-7bec-4c53-a236-cbbf1d97499b","role":"viewer","owner_email":"dr.teacher@examvault.test","current_version":1,"expires_at":null,"needs_rotation":false,"versions":[{"version":1,"size":141,"nonce":"WWE+T2MhYzAmBNDN","enc_metadata":"lMPDk5N79wjc/IOXy
+[ta] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b  ->  200  {"id":"e4299605-7bec-4c53-a236-cbbf1d97499b","role":"viewer","owner_email":"dr.teacher@examvault.test","current_version":1,"expires_at":null,"needs_rotation":false,"versions":[{"version":1,"size":141,"nonce":"WWE+T2MhYzAmBNDN","enc_metadata":"lMPDk5N79wjc/IOXy
+[ta] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/versions/1/content  ->  200  <141 bytes, application/octet-stream>
+[ta] GET /api/users/a167ec0c-59d1-4c1c-a26d-de9cd6be1889/public-keys  ->  200  {"id":"a167ec0c-59d1-4c1c-a26d-de9cd6be1889","email":"dr.teacher@examvault.test","enc_pub":"MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA2Bc26cvrYsTOA7lEnQKO8dex3FRrgObFmwbM1byhc6fDztf3jKCEpyqyHmm0SLIQUb0KAK0N6XMeB27xUfAX/K/i9teBCVEH3cYZNOnci5rGlJiRK0ig/bxpE772
+CHECK PASS: TA reads the paper while allowed: expected b'CS3002 Information Security - Final Exam, Fall 2026 (Set A)\nQ1. Explain why AES-GCM is called authenticated encryption. (10)\n', actual b'CS3002 Information Security - Final Exam, Fall 2026 (Set A)\nQ1. Explain why AES-GCM is called authenticated encryption. (10)\n'
+(The TA keeps a copy of the paper's key from browser memory.)
+SCREENSHOT: evidence/s6_revoked_rotation_banner.png
+[ta] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b  ->  404  {"detail":"Document not found"}
+CHECK PASS: TA opens the paper after removal: expected 404, actual 404
+[ta] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/versions/1/content  ->  404  {"detail":"Document not found"}
+CHECK PASS: TA downloads after removal: expected 404, actual 404
+CHECK PASS: teacher re-encrypts with a new key: expected True, actual True
+SCREENSHOT: evidence/s6_rotated.png
+Kept key on the new ciphertext: InvalidTag (cannot decrypt)
+CHECK PASS: TA's kept key opens the re-encrypted version (even with a leaked copy): expected False, actual False
+[hod] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b  ->  200  {"id":"e4299605-7bec-4c53-a236-cbbf1d97499b","role":"editor","owner_email":"dr.teacher@examvault.test","current_version":2,"expires_at":null,"needs_rotation":false,"versions":[{"version":2,"size":141,"nonce":"OizY1c4MZNd860CG","enc_metadata":"+tQANL5Mj2rS613MG
+[hod] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/versions/2/content  ->  200  <141 bytes, application/octet-stream>
+[hod] GET /api/users/a167ec0c-59d1-4c1c-a26d-de9cd6be1889/public-keys  ->  200  {"id":"a167ec0c-59d1-4c1c-a26d-de9cd6be1889","email":"dr.teacher@examvault.test","enc_pub":"MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA2Bc26cvrYsTOA7lEnQKO8dex3FRrgObFmwbM1byhc6fDztf3jKCEpyqyHmm0SLIQUb0KAK0N6XMeB27xUfAX/K/i9teBCVEH3cYZNOnci5rGlJiRK0ig/bxpE772
+CHECK PASS: HOD (still a member) reads the new version: expected b'CS3002 Information Security - Final Exam, Fall 2026 (Set A)\nQ1. Explain why AES-GCM is called authenticated encryption. (10)\n', actual b'CS3002 Information Security - Final Exam, Fall 2026 (Set A)\nQ1. Explain why AES-GCM is called authenticated encryption. (10)\n'
+
+Print office: the clock passes the end of exam day (expires_at moved into the past):
+[printer] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b  ->  404  {"detail":"Document not found"}
+CHECK PASS: print office opens the paper after expiry: expected 404, actual 404
+seq  action         outcome  details                                                     
+135  SHARE_REVOKED  success  {'user_id': '6630a9d2-e6fd-47b4-95c8-6cd4b4ab22ca', 'role': 
+136  ACCESS_DENIED  deny     {'action': 'view', 'reason': 'revoked'}                     
+137  ACCESS_DENIED  deny     {'action': 'download', 'reason': 'revoked'}                 
+141  SHARE_EXPIRED  success  {'user_id': '5c2402f7-4a1c-45c4-a299-9204c47b6237', 'role': 
+142  ACCESS_DENIED  deny     {'action': 'view', 'reason': 'expired'}                     
+[admin] GET /api/admin/alerts  ->  200  {"id_enumeration":[{"actor_email":"ta.ali@examvault.test","first_seen":"2026-11-21T11:29:11.870209+00:00","count":66}],"bulk_download":[],"access_after_revocation":[{"actor_email":"ta.ali@examvault.test","ts":"2026-11-21T11:29:22.618533+00:00","target_id":"e42
+CHECK PASS: access-after-revocation alert lists the TA and the print office: expected True, actual True
+[admin] GET /api/admin/alerts  ->  200  {"id_enumeration":[{"actor_email":"ta.ali@examvault.test","first_seen":"2026-11-21T11:29:11.870209+00:00","count":66}],"bulk_download":[],"access_after_revocation":[{"actor_email":"ta.ali@examvault.test","ts":"2026-11-21T11:29:22.618533+00:00","target_id":"e42
+CHECK PASS: print office (refused edits in scenario 5, not guessing ids) flagged as enumeration: expected False, actual False
+SCREENSHOT: evidence/s6_print_office_after_expiry.png

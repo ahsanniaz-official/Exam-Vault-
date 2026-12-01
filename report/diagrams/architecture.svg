@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000000"/>
+    </marker>
+  </defs>
+  <rect width="1400" height="860" fill="#ffffff"/>
+  <text x="700" y="36" text-anchor="middle" font-size="24" font-weight="700" fill="#000000">ExamVault architecture, data flows and trust boundaries</text>
+
+  <!-- TB1: user device -->
+  <rect x="30" y="70" width="430" height="560" rx="10" fill="#f2f2f2" stroke="#000000" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="48" y="98" font-size="15" font-weight="700" fill="#000000">TRUST BOUNDARY 1: user's device</text>
+  <text x="48" y="118" font-size="13" fill="#000000">trusted while the user is logged in</text>
+
+  <g font-size="13" fill="#000000">
+    <rect x="55" y="135" width="380" height="70" rx="8" fill="#fff" stroke="#000000"/>
+    <text x="70" y="160" font-weight="700">Users (one browser each)</text>
+    <text x="70" y="182">Teacher (owner) · HOD (editor) · TA, print office (viewer)</text>
+    <text x="70" y="199">IT administrator (admin: no document keys)</text>
+  </g>
+  <rect x="55" y="225" width="380" height="380" rx="8" fill="#fff" stroke="#000000" stroke-width="2"/>
+  <text x="70" y="252" font-size="16" font-weight="700" fill="#000000">Browser client (static/app.js, crypto.js)</text>
+  <g font-size="13.5" fill="#000000">
+    <text x="70" y="282">• Web Crypto API + hash-wasm (Argon2id)</text>
+    <text x="70" y="306">• password → Argon2id → HKDF → AuthKey, KEK</text>
+    <text x="70" y="330">• unlocks private keys (RSA-3072, ECDSA P-256)</text>
+    <text x="70" y="354">• AES-256-GCM encrypt / decrypt each version</text>
+    <text x="70" y="378">• wraps the document key for each member (RSA-OAEP)</text>
+    <text x="70" y="402">• signs uploads, verifies signatures (ECDSA)</text>
+    <text x="70" y="426">• pins colleagues' key fingerprints</text>
+  </g>
+  <rect x="70" y="448" width="350" height="140" rx="6" fill="#f2f2f2" stroke="#000000"/>
+  <text x="245" y="476" text-anchor="middle" font-size="14.5" font-weight="700" fill="#000000">Plaintext exists ONLY here</text>
+  <text x="245" y="500" text-anchor="middle" font-size="13" fill="#000000">exam questions, file names,</text>
+  <text x="245" y="520" text-anchor="middle" font-size="13" fill="#000000">password, private keys, document keys</text>
+  <text x="245" y="548" text-anchor="middle" font-size="12.5" fill="#000000">keys live in memory only; a reload</text>
+  <text x="245" y="566" text-anchor="middle" font-size="12.5" fill="#000000">asks for the password again</text>
+
+  <!-- Flow browser <-> server -->
+  <line x1="462" y1="330" x2="598" y2="330" stroke="#000000" stroke-width="2.5" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <rect x="470" y="345" width="120" height="132" rx="6" fill="#fff" stroke="#000000"/>
+  <g font-size="12" fill="#000000" text-anchor="middle">
+    <text x="530" y="364" font-weight="700">HTTPS</text>
+    <text x="530" y="382">ciphertext</text>
+    <text x="530" y="398">wrapped keys</text>
+    <text x="530" y="414">signatures</text>
+    <text x="530" y="430">AuthKey</text>
+    <text x="530" y="448" fill="#000000" font-weight="700">never the</text>
+    <text x="530" y="464" fill="#000000" font-weight="700">password</text>
+  </g>
+
+  <!-- TB2: server -->
+  <rect x="600" y="70" width="770" height="300" rx="10" fill="#f2f2f2" stroke="#000000" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="618" y="98" font-size="15" font-weight="700" fill="#000000">TRUST BOUNDARY 2: application server</text>
+  <text x="618" y="118" font-size="13" fill="#000000">trusted to serve the code (CSP + SRI), NOT trusted with plaintext</text>
+  <rect x="625" y="135" width="460" height="215" rx="8" fill="#fff" stroke="#000000" stroke-width="2"/>
+  <text x="640" y="162" font-size="16" font-weight="700" fill="#000000">API server (Python, FastAPI)</text>
+  <g font-size="13.5" fill="#000000">
+    <text x="640" y="190">• login: Argon2id(AuthKey), TOTP, lockout, rate limit</text>
+    <text x="640" y="214">• sessions (HttpOnly, SameSite=Strict) + CSRF tokens</text>
+    <text x="640" y="238">• authorize(user, action, doc) on EVERY document route</text>
+    <text x="640" y="262">• checks upload signatures and ciphertext SHA-256</text>
+    <text x="640" y="286">• HMAC-chained audit records + alert rules</text>
+    <text x="640" y="310">• sees: ciphertext, wrapped keys, metadata</text>
+    <text x="640" y="334" fill="#000000">• never sees: password, plaintext, private keys</text>
+  </g>
+  <rect x="1105" y="135" width="245" height="215" rx="8" fill="#fff" stroke="#000000"/>
+  <text x="1120" y="162" font-size="14.5" font-weight="700" fill="#000000">Server secrets</text>
+  <text x="1120" y="182" font-size="12.5" fill="#000000">environment / .env only,</text>
+  <text x="1120" y="198" font-size="12.5" fill="#000000">never in the DB or the repo</text>
+  <g font-size="13" fill="#000000">
+    <text x="1120" y="226">• audit HMAC key</text>
+    <text x="1120" y="250">• checkpoint signing key</text>
+    <text x="1120" y="274">   (Ed25519)</text>
+    <text x="1120" y="298">• TOTP encryption key</text>
+    <text x="1120" y="322">• fake-salt key</text>
+  </g>
+
+  <!-- flows down -->
+  <line x1="740" y1="372" x2="740" y2="438" stroke="#000000" stroke-width="2.5" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <text x="752" y="410" font-size="12.5" fill="#000000">SQL (sqlite3)</text>
+  <line x1="1000" y1="372" x2="1000" y2="438" stroke="#000000" stroke-width="2.5" marker-end="url(#arr)" marker-start="url(#arr)"/>
+  <text x="1012" y="410" font-size="12.5" fill="#000000">ciphertext files</text>
+  <line x1="1230" y1="372" x2="1230" y2="438" stroke="#000000" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="1242" y="410" font-size="12.5" fill="#000000">append only</text>
+
+  <!-- TB3 DB -->
+  <rect x="600" y="440" width="300" height="300" rx="10" fill="#f2f2f2" stroke="#000000" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="615" y="466" font-size="14" font-weight="700" fill="#000000">TRUST BOUNDARY 3: database</text>
+  <rect x="615" y="480" width="270" height="245" rx="8" fill="#fff" stroke="#000000" stroke-width="2"/>
+  <text x="630" y="506" font-size="15" font-weight="700" fill="#000000">SQLite file: data/examvault.db</text>
+  <g font-size="13" fill="#000000">
+    <text x="630" y="532">users: public keys, encrypted</text>
+    <text x="642" y="549">private keys, Argon2 hashes</text>
+    <text x="630" y="573">acl: who may do what</text>
+    <text x="630" y="597">document_versions: hashes,</text>
+    <text x="642" y="614">signatures, encrypted names</text>
+    <text x="630" y="638">document_keys: wrapped keys</text>
+    <text x="630" y="662">audit_log: HMAC chain;</text>
+    <text x="642" y="679">triggers block UPDATE and</text>
+    <text x="642" y="696">DELETE for every connection</text>
+  </g>
+
+  <!-- TB4 blobs -->
+  <rect x="920" y="440" width="215" height="300" rx="10" fill="#f2f2f2" stroke="#000000" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="935" y="466" font-size="14" font-weight="700" fill="#000000">TRUST BOUNDARY 4</text>
+  <rect x="935" y="480" width="185" height="245" rx="8" fill="#fff" stroke="#000000" stroke-width="2"/>
+  <text x="950" y="506" font-size="15" font-weight="700" fill="#000000">Blob storage</text>
+  <g font-size="13" fill="#000000">
+    <text x="950" y="532">data/blobs/</text>
+    <text x="950" y="556">one file per version</text>
+    <text x="950" y="580">ciphertext only</text>
+    <text x="950" y="604">random UUID names</text>
+    <text x="950" y="628">no user input in paths</text>
+    <text x="950" y="652">never served directly</text>
+  </g>
+
+  <!-- TB5 checkpoints -->
+  <rect x="1155" y="440" width="215" height="300" rx="10" fill="#f2f2f2" stroke="#000000" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="1170" y="466" font-size="14" font-weight="700" fill="#000000">TRUST BOUNDARY 5</text>
+  <rect x="1170" y="480" width="185" height="245" rx="8" fill="#fff" stroke="#000000" stroke-width="2"/>
+  <text x="1185" y="506" font-size="15" font-weight="700" fill="#000000">Audit checkpoints</text>
+  <g font-size="13" fill="#000000">
+    <text x="1185" y="532">signed {seq, MAC}</text>
+    <text x="1185" y="556">written outside the DB</text>
+    <text x="1185" y="580">prototype: a file</text>
+    <text x="1185" y="604">production: separate</text>
+    <text x="1185" y="621">host / WORM storage</text>
+    <text x="1185" y="645">detects truncation</text>
+    <text x="1185" y="662">and chain rewrites</text>
+  </g>
+
+  <!-- legend -->
+  <rect x="30" y="660" width="550" height="180" rx="8" fill="#f2f2f2" stroke="#000000"/>
+  <text x="48" y="688" font-size="14" font-weight="700" fill="#000000">What each compromise reveals (Part 1, Q1.5)</text>
+  <g font-size="13" fill="#000000">
+    <text x="48" y="714">Boundary 4 only: ciphertext, sizes, times</text>
+    <text x="48" y="738">Boundary 3 only: metadata, sharing graph, slow Argon2 hashes</text>
+    <text x="48" y="762">Boundaries 3 + 4 + secrets: still no paper contents</text>
+    <text x="48" y="786">Admin account: users and audit log, never paper contents</text>
+    <text x="48" y="810" fill="#000000">Live server takeover: could serve bad JavaScript (L-2.1)</text>
+  </g>
+  <text x="1370" y="840" text-anchor="end" font-size="12" fill="#000000">Arrows: data flows. Dashed boxes: trust boundaries.</text>
+</svg>

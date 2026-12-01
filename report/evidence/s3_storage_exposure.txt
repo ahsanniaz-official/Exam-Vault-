@@ -1,0 +1,37 @@
+# Scenario 3: the storage folder and the database are copied by an attacker
+# ExamVault Part 3 evidence, 2026-11-21 16:29. Own application, controlled test accounts and data.
+
+Files in blob storage:
+  0c\0c261a66-aa3d-4436-ad11-aaad1a21ffbf  56 bytes
+  a8\a86387af-3a16-4de0-9700-87a6bb76d9fb  141 bytes
+
+First 64 bytes of the exam paper's file (hex): 4d7ae4e8cba1015089e3d1127ba67c702b74032ecda4ff1904d66bb72af2d30cc770be8dd003bc252c84436724a9d53b9f0d0ce3eaa43f02e49ca583d4ca9ae0
+CHECK PASS: 'CS3002' found in the stolen files: expected False, actual False
+CHECK PASS: 'AES-GCM' found in the stolen files: expected False, actual False
+CHECK PASS: 'CS3002_Final_Fall2026_SetA.pdf' found in the stolen files: expected False, actual False
+CHECK PASS: 'Final Exam' found in the stolen files: expected False, actual False
+CHECK PASS: 'CS3002' found in a full database dump: expected False, actual False
+CHECK PASS: 'CS3002_Final_Fall2026_SetA.pdf' found in a full database dump: expected False, actual False
+CHECK PASS: 'a long demo passphrase 2026' found in a full database dump: expected False, actual False
+CHECK PASS: 'Final Exam' found in a full database dump: expected False, actual False
+
+What the attacker CAN read from the database (metadata):
+owner                      version  size  created_at                        enc_metadata               
+dr.teacher@examvault.test  1        141   2026-11-21 11:29:09.333726+00:00  94c3c393937bf708dcfc8397...
+ta.ali@examvault.test      1        56    2026-11-21 11:29:09.628006+00:00  fdcc4f3d2e1c7f83069ad38e...
+
+Sharing graph:
+owner                      member                       role  
+dr.teacher@examvault.test  hod.cs@examvault.test        editor
+dr.teacher@examvault.test  dr.teacher@examvault.test    owner 
+dr.teacher@examvault.test  print.office@examvault.test  viewer
+ta.ali@examvault.test      ta.ali@examvault.test        owner 
+
+Stored credentials (no passwords; Argon2id verifier and encrypted private key):
+email                      auth_hash                                                     salt                         enc_priv_wrapped           
+dr.teacher@examvault.test  $argon2id$v=19$m=19456,t=2,p=1$e+Ha577sDhnldEIN1RMx7w$qNRFzn  88f056f1960aeabd51918884...  9b6b6ee2c73ff58987c6c69b...
+
+Cost of offline password guessing against a stolen account (production client parameters):
+  Argon2id (64 MiB, t=3): 196 ms per guess, about 5.1 guesses per second per core
+  For comparison, plain SHA-256: about 673,263 guesses per second per core (132,289 times faster)
+  10,000-word dictionary against one account: about 33 minutes per core

@@ -1,0 +1,19 @@
+# Scenario 1: a TA tries to open the exam paper that was never shared
+# ExamVault Part 3 evidence, 2026-11-21 16:29. Own application, controlled test accounts and data.
+
+[ta] GET /api/documents  ->  200  [{"id":"422a6c53-b195-4d02-921d-88f790d77a9b","role":"owner","owner_email":"ta.ali@examvault.test","current_version":1,"created_at":"2026-11-21T11:29:09.557578+00:00","expires_at":null,"needs_rotation":false,"latest":{"version":1,"size":56,"nonce":"NNHZdQos6qu
+[ta] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b  ->  404  {"detail":"Document not found"}
+[ta] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/versions/1/content  ->  404  {"detail":"Document not found"}
+CHECK PASS: TA's document list contains the paper: expected False, actual False
+CHECK PASS: metadata request status: expected 404, actual 404
+CHECK PASS: ciphertext request status: expected 404, actual 404
+
+Audit records for the attempts:
+seq  ts                                action         outcome  target_id                             details                                     
+22   2026-11-21 11:29:09.705962+00:00  ACCESS_DENIED  deny     e4299605-7bec-4c53-a236-cbbf1d97499b  {'action': 'view', 'reason': 'no_grant'}    
+23   2026-11-21 11:29:09.746936+00:00  ACCESS_DENIED  deny     e4299605-7bec-4c53-a236-cbbf1d97499b  {'action': 'download', 'reason': 'no_grant'}
+CHECK PASS: paper listed in the TA's browser: expected False, actual False
+SCREENSHOT: evidence/s1_ta_document_list.png
+SCREENSHOT: evidence/s1_admin_audit_denied.png
+[admin] GET /api/admin/audit?action=ACCESS_DENIED  ->  200  [{"seq":23,"ts":"2026-11-21T11:29:09.746936+00:00","action":"ACCESS_DENIED","outcome":"deny","target_type":"document","target_id":"e4299605-7bec-4c53-a236-cbbf1d97499b","grant_id":null,"source_ip":"127.0.0.1","session_ref":"df7be311ffa4e7e5","details":{"action
+CHECK PASS: audit search for ACCESS_DENIED returns only those records: expected {'ACCESS_DENIED'}, actual {'ACCESS_DENIED'}

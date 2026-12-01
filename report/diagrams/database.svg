@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="820" viewBox="0 0 1400 820" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1400" height="820" fill="#fff"/>
+  <text x="700" y="36" text-anchor="middle" font-size="24" font-weight="700" fill="#000000">ExamVault database and storage design</text>
+  <text x="700" y="60" text-anchor="middle" font-size="14" fill="#000000">SQLite file data/examvault.db · PK = primary key · FK = foreign key · bold headers = protected (encrypted, wrapped or hashed) · lines = foreign keys</text>
+
+  <g stroke="#000000" stroke-width="2" fill="none">
+    <path d="M330,170 L420,170"/>                 <!-- users - sessions -->
+    <path d="M330,330 L520,330 L520,430"/>         <!-- users - documents owner -->
+    <path d="M330,545 L445,545 L445,680 L470,680"/>   <!-- users - acl -->
+    <path d="M330,250 L1000,250 L1000,430"/>       <!-- users - document_keys -->
+    <path d="M650,520 L650,600"/>                  <!-- documents - acl -->
+    <path d="M780,480 L880,480"/>                  <!-- documents - versions -->
+    <path d="M1130,560 L1130,600"/>                <!-- versions - keys -->
+    <path d="M1260,420 L1300,420 L1300,140 L1240,140" stroke-dasharray="6 5"/> <!-- versions - blob -->
+  </g>
+
+  <g font-size="13" fill="#000000">
+    <!-- users -->
+    <rect x="40" y="85" width="290" height="475" rx="8" fill="#fff" stroke="#000000" stroke-width="2"/>
+    <rect x="40" y="85" width="290" height="32" rx="8" fill="#000000"/>
+    <text x="55" y="107" font-size="15" font-weight="700" fill="#fff">users</text>
+    <text x="55" y="140">PK id (uuid)</text>
+    <text x="55" y="162">email (unique), role, status</text>
+    <text x="55" y="184">kdf, salt (client Argon2 settings)</text>
+    <text x="55" y="206" fill="#000000">auth_hash (Argon2id of AuthKey)</text>
+    <text x="55" y="228">enc_pub, sig_pub (public keys)</text>
+    <text x="55" y="250" fill="#000000">enc_priv_wrapped, sig_priv_wrapped</text>
+    <text x="55" y="272" fill="#000000">enc_priv_recovery, sig_priv_recovery</text>
+    <text x="55" y="294" fill="#000000">recovery_hash (Argon2id)</text>
+    <text x="55" y="316" fill="#000000">totp_secret_enc (AES-GCM, server key)</text>
+    <text x="55" y="338">mfa_enabled, totp_last_step</text>
+    <text x="55" y="360">failed_logins, first_failure_at,</text>
+    <text x="55" y="378">locked_until</text>
+    <text x="55" y="400">created_at</text>
+    <text x="55" y="436" font-size="12" fill="#000000">No password is ever stored. A</text>
+    <text x="55" y="454" font-size="12" fill="#000000">database thief must guess passwords</text>
+    <text x="55" y="472" font-size="12" fill="#000000">through Argon2id (about 0.2 s each).</text>
+
+    <!-- sessions -->
+    <rect x="420" y="85" width="300" height="140" rx="8" fill="#fff" stroke="#000000" stroke-width="2"/>
+    <rect x="420" y="85" width="300" height="32" rx="8" fill="#000000"/>
+    <text x="435" y="107" font-size="15" font-weight="700" fill="#fff">sessions</text>
+    <text x="435" y="140" fill="#000000">PK token_hash (SHA-256 of cookie)</text>
+    <text x="435" y="162">FK user_id → users</text>
+    <text x="435" y="184">csrf_token</text>
+    <text x="435" y="206">created_at, last_seen (timeouts)</text>
+
+    <!-- documents -->
+    <rect x="420" y="430" width="360" height="90" rx="8" fill="#fff" stroke="#000000" stroke-width="2"/>
+    <rect x="420" y="430" width="360" height="32" rx="8" fill="#000000"/>
+    <text x="435" y="452" font-size="15" font-weight="700" fill="#fff">documents</text>
+    <text x="435" y="482">PK id (uuid) · FK owner_id → users</text>
+    <text x="435" y="504">current_version · needs_rotation</text>
+
+    <!-- acl -->
+    <rect x="470" y="600" width="360" height="160" rx="8" fill="#fff" stroke="#000000" stroke-width="2"/>
+    <rect x="470" y="600" width="360" height="32" rx="8" fill="#000000"/>
+    <text x="485" y="622" font-size="15" font-weight="700" fill="#fff">acl  (the access-control list)</text>
+    <text x="485" y="652">PK id = grant_id (written to audit records)</text>
+    <text x="485" y="674">FK doc_id → documents · FK user_id → users</text>
+    <text x="485" y="696">role: owner / editor / viewer</text>
+    <text x="485" y="718">granted_by, expires_at</text>
+    <text x="485" y="740">UNIQUE (doc_id, user_id)</text>
+
+    <!-- versions -->
+    <rect x="880" y="300" width="380" height="260" rx="8" fill="#fff" stroke="#000000" stroke-width="2"/>
+    <rect x="880" y="300" width="380" height="32" rx="8" fill="#000000"/>
+    <text x="895" y="322" font-size="15" font-weight="700" fill="#fff">document_versions</text>
+    <text x="895" y="355">PK (doc_id, version) · FK doc_id → documents</text>
+    <text x="895" y="377">blob_id (random UUID file name)</text>
+    <text x="895" y="399">size</text>
+    <text x="895" y="421">ciphertext_sha256 (integrity, layer 1)</text>
+    <text x="895" y="443">nonce (AES-GCM)</text>
+    <text x="895" y="465" fill="#000000">enc_metadata (encrypted file name/type)</text>
+    <text x="895" y="487">signature (ECDSA, layer 3)</text>
+    <text x="895" y="509">FK signer_id → users</text>
+    <text x="895" y="531">created_at</text>
+
+    <!-- document_keys -->
+    <rect x="880" y="600" width="380" height="140" rx="8" fill="#fff" stroke="#000000" stroke-width="2"/>
+    <rect x="880" y="600" width="380" height="32" rx="8" fill="#000000"/>
+    <text x="895" y="622" font-size="15" font-weight="700" fill="#fff">document_keys</text>
+    <text x="895" y="652">PK (doc_id, version, user_id)</text>
+    <text x="895" y="674">FK (doc_id, version) → document_versions</text>
+    <text x="895" y="696">FK user_id → users</text>
+    <text x="895" y="718" fill="#000000">wrapped_dek (RSA-OAEP for that user)</text>
+
+    <!-- blob storage -->
+    <rect x="980" y="85" width="260" height="150" rx="8" fill="#f2f2f2" stroke="#000000" stroke-width="2" stroke-dasharray="8 6"/>
+    <text x="995" y="110" font-size="15" font-weight="700" fill="#000000">Blob storage (files)</text>
+    <text x="995" y="134">data/blobs/ab/ab12...-uuid</text>
+    <text x="995" y="156" fill="#000000">AES-256-GCM ciphertext only</text>
+    <text x="995" y="178">named by blob_id; no extension</text>
+    <text x="995" y="200">kept apart from the database</text>
+    <text x="995" y="222" font-size="12" fill="#000000">dashed line: blob_id, not an FK</text>
+
+    <!-- audit -->
+    <rect x="40" y="600" width="380" height="200" rx="8" fill="#fff" stroke="#000000" stroke-width="2"/>
+    <rect x="40" y="600" width="380" height="32" rx="8" fill="#000000"/>
+    <text x="55" y="622" font-size="15" font-weight="700" fill="#fff">audit_log  (append-only, no FKs)</text>
+    <text x="55" y="652">PK seq (AUTOINCREMENT, never reused)</text>
+    <text x="55" y="674">ts, actor_id, actor_role, action, outcome</text>
+    <text x="55" y="696">target_type, target_id, grant_id</text>
+    <text x="55" y="718">source_ip, user_agent, session_ref, details</text>
+    <text x="55" y="740">prev_mac, mac (HMAC-SHA256 chain), key_id</text>
+    <text x="55" y="764" font-size="12" fill="#000000">triggers block UPDATE and DELETE</text>
+    <text x="55" y="782" font-size="12" fill="#000000">for every connection to the file</text>
+  </g>
+  <text x="1360" y="800" text-anchor="end" font-size="12" fill="#000000">Server secrets and signed checkpoints are kept outside both stores.</text>
+</svg>

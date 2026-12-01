@@ -1,0 +1,12 @@
+# Server (the database is SQLite, built into Python: nothing to install)
+fastapi==0.141.1
+uvicorn==0.52.2
+python-multipart==0.0.32
+argon2-cffi==25.1.0
+cryptography==50.0.0
+pyotp==2.12.1
+# Tests and demo data
+httpx==0.28.1
+pytest==9.2.0
+# Optional: browser test (tests/test_ui.py) uses the installed Google Chrome
+playwright==1.62.0

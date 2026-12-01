@@ -1,0 +1,373 @@
+[
+ {
+  "scenario": 1,
+  "check": "TA's document list contains the paper",
+  "expected": "False",
+  "actual": "False",
+  "ok": true
+ },
+ {
+  "scenario": 1,
+  "check": "metadata request status",
+  "expected": "404",
+  "actual": "404",
+  "ok": true
+ },
+ {
+  "scenario": 1,
+  "check": "ciphertext request status",
+  "expected": "404",
+  "actual": "404",
+  "ok": true
+ },
+ {
+  "scenario": 1,
+  "check": "paper listed in the TA's browser",
+  "expected": "False",
+  "actual": "False",
+  "ok": true
+ },
+ {
+  "scenario": 1,
+  "check": "audit search for ACCESS_DENIED returns only those records",
+  "expected": "{'ACCESS_DENIED'}",
+  "actual": "{'ACCESS_DENIED'}",
+  "ok": true
+ },
+ {
+  "scenario": 2,
+  "check": "own document",
+  "expected": "200",
+  "actual": "200",
+  "ok": true
+ },
+ {
+  "scenario": 2,
+  "check": "status of all 8 swapped-id requests",
+  "expected": "[404, 404, 404, 404, 404, 404, 404, 404]",
+  "actual": "[404, 404, 404, 404, 404, 404, 404, 404]",
+  "ok": true
+ },
+ {
+  "scenario": 2,
+  "check": "forbidden and missing give identical answers",
+  "expected": "True",
+  "actual": "True",
+  "ok": true
+ },
+ {
+  "scenario": 2,
+  "check": "enumeration alert names the TA",
+  "expected": "True",
+  "actual": "True",
+  "ok": true
+ },
+ {
+  "scenario": 3,
+  "check": "'CS3002' found in the stolen files",
+  "expected": "False",
+  "actual": "False",
+  "ok": true
+ },
+ {
+  "scenario": 3,
+  "check": "'AES-GCM' found in the stolen files",
+  "expected": "False",
+  "actual": "False",
+  "ok": true
+ },
+ {
+  "scenario": 3,
+  "check": "'CS3002_Final_Fall2026_SetA.pdf' found in the stolen files",
+  "expected": "False",
+  "actual": "False",
+  "ok": true
+ },
+ {
+  "scenario": 3,
+  "check": "'Final Exam' found in the stolen files",
+  "expected": "False",
+  "actual": "False",
+  "ok": true
+ },
+ {
+  "scenario": 3,
+  "check": "'CS3002' found in a full database dump",
+  "expected": "False",
+  "actual": "False",
+  "ok": true
+ },
+ {
+  "scenario": 3,
+  "check": "'CS3002_Final_Fall2026_SetA.pdf' found in a full database dump",
+  "expected": "False",
+  "actual": "False",
+  "ok": true
+ },
+ {
+  "scenario": 3,
+  "check": "'a long demo passphrase 2026' found in a full database dump",
+  "expected": "False",
+  "actual": "False",
+  "ok": true
+ },
+ {
+  "scenario": 3,
+  "check": "'Final Exam' found in a full database dump",
+  "expected": "False",
+  "actual": "False",
+  "ok": true
+ },
+ {
+  "scenario": 4,
+  "check": "HOD downloads the genuine paper",
+  "expected": "True",
+  "actual": "True",
+  "ok": true
+ },
+ {
+  "scenario": 4,
+  "check": "download of the changed file",
+  "expected": "True",
+  "actual": "True",
+  "ok": true
+ },
+ {
+  "scenario": 4,
+  "check": "server status for the changed file",
+  "expected": "409",
+  "actual": "409",
+  "ok": true
+ },
+ {
+  "scenario": 4,
+  "check": "server-side hash check on the forged file (insider updated the hash)",
+  "expected": "200",
+  "actual": "200",
+  "ok": true
+ },
+ {
+  "scenario": 4,
+  "check": "HOD's browser rejects the forged paper",
+  "expected": "True",
+  "actual": "True",
+  "ok": true
+ },
+ {
+  "scenario": 4,
+  "check": "HOD's browser (teacher's key pinned earlier) warns that the key changed",
+  "expected": "True",
+  "actual": "True",
+  "ok": true
+ },
+ {
+  "scenario": 4,
+  "check": "LIMITATION: a browser that never pinned the teacher's key accepts the forgery",
+  "expected": "True",
+  "actual": "True",
+  "ok": true
+ },
+ {
+  "scenario": 5,
+  "check": "viewer: upload, share, revoke, delete, member list",
+  "expected": "[403, 403, 403, 403, 403]",
+  "actual": "[403, 403, 403, 403, 403]",
+  "ok": true
+ },
+ {
+  "scenario": 5,
+  "check": "editor: share, revoke, delete",
+  "expected": "[403, 403, 403]",
+  "actual": "[403, 403, 403]",
+  "ok": true
+ },
+ {
+  "scenario": 5,
+  "check": "share with role=owner",
+  "expected": "422",
+  "actual": "422",
+  "ok": true
+ },
+ {
+  "scenario": 5,
+  "check": "admin opens the paper",
+  "expected": "404",
+  "actual": "404",
+  "ok": true
+ },
+ {
+  "scenario": 5,
+  "check": "versions (with a key) visible to the admin",
+  "expected": "0",
+  "actual": "0",
+  "ok": true
+ },
+ {
+  "scenario": 5,
+  "check": "admin downloads the ciphertext",
+  "expected": "404",
+  "actual": "404",
+  "ok": true
+ },
+ {
+  "scenario": 5,
+  "check": "TA lists all users",
+  "expected": "403",
+  "actual": "403",
+  "ok": true
+ },
+ {
+  "scenario": 5,
+  "check": "registration with an extra role field",
+  "expected": "422",
+  "actual": "422",
+  "ok": true
+ },
+ {
+  "scenario": 5,
+  "check": "admin disables own account",
+  "expected": "403",
+  "actual": "403",
+  "ok": true
+ },
+ {
+  "scenario": 5,
+  "check": "viewer's page shows upload / sharing controls",
+  "expected": "False",
+  "actual": "False",
+  "ok": true
+ },
+ {
+  "scenario": 6,
+  "check": "TA reads the paper while allowed",
+  "expected": "b'CS3002 Information Security - Final Exam, Fall 2026 (Set A)\\nQ1. Explain why AES-GCM is called authenticated encryption. (10)\\n'",
+  "actual": "b'CS3002 Information Security - Final Exam, Fall 2026 (Set A)\\nQ1. Explain why AES-GCM is called authenticated encryption. (10)\\n'",
+  "ok": true
+ },
+ {
+  "scenario": 6,
+  "check": "TA opens the paper after removal",
+  "expected": "404",
+  "actual": "404",
+  "ok": true
+ },
+ {
+  "scenario": 6,
+  "check": "TA downloads after removal",
+  "expected": "404",
+  "actual": "404",
+  "ok": true
+ },
+ {
+  "scenario": 6,
+  "check": "teacher re-encrypts with a new key",
+  "expected": "True",
+  "actual": "True",
+  "ok": true
+ },
+ {
+  "scenario": 6,
+  "check": "TA's kept key opens the re-encrypted version (even with a leaked copy)",
+  "expected": "False",
+  "actual": "False",
+  "ok": true
+ },
+ {
+  "scenario": 6,
+  "check": "HOD (still a member) reads the new version",
+  "expected": "b'CS3002 Information Security - Final Exam, Fall 2026 (Set A)\\nQ1. Explain why AES-GCM is called authenticated encryption. (10)\\n'",
+  "actual": "b'CS3002 Information Security - Final Exam, Fall 2026 (Set A)\\nQ1. Explain why AES-GCM is called authenticated encryption. (10)\\n'",
+  "ok": true
+ },
+ {
+  "scenario": 6,
+  "check": "print office opens the paper after expiry",
+  "expected": "404",
+  "actual": "404",
+  "ok": true
+ },
+ {
+  "scenario": 6,
+  "check": "access-after-revocation alert lists the TA and the print office",
+  "expected": "True",
+  "actual": "True",
+  "ok": true
+ },
+ {
+  "scenario": 6,
+  "check": "print office (refused edits in scenario 5, not guessing ids) flagged as enumeration",
+  "expected": "False",
+  "actual": "False",
+  "ok": true
+ },
+ {
+  "scenario": 7,
+  "check": "direct file access: UPDATE audit_log SET outcome='success'",
+  "expected": "True",
+  "actual": "True",
+  "ok": true
+ },
+ {
+  "scenario": 7,
+  "check": "direct file access: DELETE FROM audit_log",
+  "expected": "True",
+  "actual": "True",
+  "ok": true
+ },
+ {
+  "scenario": 7,
+  "check": "direct file access: DELETE FROM audit_log WHERE seq = 1",
+  "expected": "True",
+  "actual": "True",
+  "ok": true
+ },
+ {
+  "scenario": 7,
+  "check": "verification before any tampering",
+  "expected": "True",
+  "actual": "True",
+  "ok": true
+ },
+ {
+  "scenario": 7,
+  "check": "LIMITATION: deleted newest record detected before any new record exists",
+  "expected": "False",
+  "actual": "False",
+  "ok": true
+ },
+ {
+  "scenario": 7,
+  "check": "deleted newest record detected once the next record is written",
+  "expected": "True",
+  "actual": "True",
+  "ok": true
+ },
+ {
+  "scenario": 7,
+  "check": "verification after deleting a record",
+  "expected": "True",
+  "actual": "True",
+  "ok": true
+ },
+ {
+  "scenario": 7,
+  "check": "deleted record reported as missing",
+  "expected": "True",
+  "actual": "True",
+  "ok": true
+ },
+ {
+  "scenario": 7,
+  "check": "edited record reported as modified",
+  "expected": "True",
+  "actual": "True",
+  "ok": true
+ },
+ {
+  "scenario": 7,
+  "check": "truncation reported by the signed checkpoint",
+  "expected": "True",
+  "actual": "True",
+  "ok": true
+ }
+]

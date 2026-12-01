@@ -1,0 +1,15 @@
+# Setup: test accounts and the exam paper
+# ExamVault Part 3 evidence, 2026-11-21 16:29. Own application, controlled test accounts and data.
+
+email                        role   status  mfa_enabled
+it.admin@examvault.test      admin  active  1          
+dr.teacher@examvault.test    user   active  0          
+hod.cs@examvault.test        user   active  0          
+ta.ali@examvault.test        user   active  0          
+print.office@examvault.test  user   active  0          
+email                        role    expires_at                      
+dr.teacher@examvault.test    owner   None                            
+hod.cs@examvault.test        editor  None                            
+print.office@examvault.test  viewer  2026-11-22 11:29:09.460130+00:00
+Exam paper document id: e4299605-7bec-4c53-a236-cbbf1d97499b
+TA's own document id: 422a6c53-b195-4d02-921d-88f790d77a9b

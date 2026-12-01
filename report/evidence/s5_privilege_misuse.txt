@@ -1,0 +1,41 @@
+# Scenario 5: users try operations beyond their role
+# ExamVault Part 3 evidence, 2026-11-21 16:29. Own application, controlled test accounts and data.
+
+Print office (viewer):
+[printer] POST /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/versions  ->  403  {"detail":"Not allowed"}
+[printer] POST /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/shares  ->  403  {"detail":"Not allowed"}
+[printer] DELETE /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/shares/615dad2d-3336-435a-bbec-8b06add56a39  ->  403  {"detail":"Not allowed"}
+[printer] DELETE /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b  ->  403  {"detail":"Not allowed"}
+[printer] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/members  ->  403  {"detail":"Not allowed"}
+CHECK PASS: viewer: upload, share, revoke, delete, member list: expected [403, 403, 403, 403, 403], actual [403, 403, 403, 403, 403]
+
+HOD (editor):
+[hod] POST /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/shares  ->  403  {"detail":"Not allowed"}
+[hod] DELETE /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/shares/5c2402f7-4a1c-45c4-a299-9204c47b6237  ->  403  {"detail":"Not allowed"}
+[hod] DELETE /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b  ->  403  {"detail":"Not allowed"}
+CHECK PASS: editor: share, revoke, delete: expected [403, 403, 403], actual [403, 403, 403]
+
+Teacher tries to grant the owner role:
+[teacher] POST /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/shares  ->  422  {"detail":[{"type":"literal_error","loc":["body","role"],"msg":"Input should be 'editor' or 'viewer'","input":"owner","ctx":{"expected":"'editor' or 'viewer'"}}]}
+CHECK PASS: share with role=owner: expected 422, actual 422
+
+IT administrator tries to read the paper:
+[admin] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b  ->  404  {"detail":"Document not found"}
+CHECK PASS: admin opens the paper: expected 404, actual 404
+Administrator with database access adds themselves to the ACL directly:
+[admin] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b  ->  200  {"id":"e4299605-7bec-4c53-a236-cbbf1d97499b","role":"viewer","owner_email":"dr.teacher@examvault.test","current_version":1,"expires_at":null,"needs_rotation":false,"versions":[]}
+CHECK PASS: versions (with a key) visible to the admin: expected 0, actual 0
+[admin] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b/versions/1/content  ->  404  {"detail":"Version not found"}
+CHECK PASS: admin downloads the ciphertext: expected 404, actual 404
+
+A normal user calls administrator functions / tries to register as admin:
+[ta] GET /api/admin/users  ->  403  {"detail":"Administrators only"}
+CHECK PASS: TA lists all users: expected 403, actual 403
+[ta] POST /api/register  ->  422  {"detail":[{"type":"missing","loc":["body","salt"],"msg":"Field required","input":{"email":"x@examvault.test","role":"admin"}},{"type":"missing","loc":["body","kdf"],"msg":"Field required","input":{"email":"x@examvault.test","role":"admin"}},{"type":"missing",
+CHECK PASS: registration with an extra role field: expected 422, actual 422
+
+Administrator tries to change their own account:
+[admin] POST /api/admin/users/8d373186-bd0c-4d24-8696-596643274d04/status  ->  403  {"detail":"Administrators cannot change their own account; ask another administrator"}
+CHECK PASS: admin disables own account: expected 403, actual 403
+CHECK PASS: viewer's page shows upload / sharing controls: expected False, actual False
+SCREENSHOT: evidence/s5_print_office_view.png

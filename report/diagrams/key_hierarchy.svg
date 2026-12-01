@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#000000"/>
+    </marker>
+  </defs>
+  <rect width="1400" height="760" fill="#fff"/>
+  <text x="700" y="36" text-anchor="middle" font-size="24" font-weight="700" fill="#000000">ExamVault key hierarchy</text>
+  <text x="700" y="60" text-anchor="middle" font-size="14" fill="#000000">white, solid outline = stays in the browser · light gray = stored on the server (protected form only) · dashed outline = public</text>
+
+  <g font-size="14" fill="#000000">
+    <!-- row 1: password -> MK -> AuthKey / KEK -->
+    <rect x="30" y="95" width="170" height="60" rx="8" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+    <text x="115" y="121" text-anchor="middle" font-weight="700">Password</text>
+    <text x="115" y="141" text-anchor="middle" font-size="12">typed by the user</text>
+
+    <line x1="200" y1="125" x2="330" y2="125" stroke="#000000" stroke-width="2" marker-end="url(#a)"/>
+    <text x="265" y="110" text-anchor="middle" font-size="12">Argon2id</text>
+    <text x="265" y="146" text-anchor="middle" font-size="11.5">64 MiB, 3 passes, salt</text>
+
+    <rect x="330" y="95" width="170" height="60" rx="8" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+    <text x="415" y="121" text-anchor="middle" font-weight="700">Master key (MK)</text>
+    <text x="415" y="141" text-anchor="middle" font-size="12">256 bits, never stored</text>
+
+    <line x1="500" y1="115" x2="640" y2="95" stroke="#000000" stroke-width="2" marker-end="url(#a)"/>
+    <text x="560" y="92" text-anchor="middle" font-size="11.5">HKDF "examvault auth"</text>
+    <rect x="640" y="70" width="170" height="50" rx="8" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+    <text x="725" y="100" text-anchor="middle" font-weight="700">AuthKey</text>
+    <line x1="810" y1="95" x2="950" y2="95" stroke="#000000" stroke-width="2" marker-end="url(#a)"/>
+    <text x="880" y="85" text-anchor="middle" font-size="11.5">sent at login; server:</text>
+    <text x="880" y="113" text-anchor="middle" font-size="11.5">Argon2id (19 MiB)</text>
+    <rect x="950" y="70" width="200" height="50" rx="8" fill="#f2f2f2" stroke="#000000" stroke-width="2"/>
+    <text x="1050" y="100" text-anchor="middle" font-weight="700">users.auth_hash</text>
+
+    <line x1="500" y1="140" x2="640" y2="170" stroke="#000000" stroke-width="2" marker-end="url(#a)"/>
+    <text x="560" y="178" text-anchor="middle" font-size="11.5">HKDF "examvault wrap"</text>
+    <rect x="640" y="145" width="170" height="50" rx="8" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+    <text x="725" y="175" text-anchor="middle" font-weight="700">KEK (AES-256)</text>
+
+    <!-- private keys -->
+    <line x1="810" y1="170" x2="950" y2="190" stroke="#000000" stroke-width="2" marker-end="url(#a)"/>
+    <text x="880" y="168" text-anchor="middle" font-size="11.5">AES-GCM wraps</text>
+    <rect x="950" y="150" width="420" height="105" rx="8" fill="#f2f2f2" stroke="#000000" stroke-width="2"/>
+    <text x="965" y="176" font-weight="700">Encrypted private keys (users table)</text>
+    <text x="965" y="200" font-size="13">enc_priv_wrapped: RSA-OAEP 3072 private key</text>
+    <text x="965" y="222" font-size="13">sig_priv_wrapped: ECDSA P-256 private key</text>
+    <text x="965" y="244" font-size="13">+ a second copy under the recovery KEK</text>
+
+    <!-- recovery -->
+    <rect x="30" y="200" width="170" height="60" rx="8" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+    <text x="115" y="226" text-anchor="middle" font-weight="700">Recovery code</text>
+    <text x="115" y="246" text-anchor="middle" font-size="12">128 bits, shown once</text>
+    <line x1="200" y1="230" x2="330" y2="230" stroke="#000000" stroke-width="2" marker-end="url(#a)"/>
+    <text x="265" y="220" text-anchor="middle" font-size="11.5">HKDF</text>
+    <rect x="330" y="205" width="170" height="50" rx="8" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+    <text x="415" y="227" text-anchor="middle" font-weight="700" font-size="13">recovery AuthKey</text>
+    <text x="415" y="246" text-anchor="middle" font-weight="700" font-size="13">+ recovery KEK</text>
+
+    <!-- public keys -->
+    <rect x="950" y="275" width="420" height="55" rx="8" fill="#ffffff" stroke="#000000" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="965" y="300" font-weight="700">Public keys (users table, shared freely)</text>
+    <text x="965" y="320" font-size="13">enc_pub (RSA-OAEP 3072) · sig_pub (ECDSA P-256) · fingerprint</text>
+
+    <!-- divider -->
+    <line x1="30" y1="360" x2="1370" y2="360" stroke="#000000" stroke-width="2"/>
+    <text x="30" y="390" font-size="16" font-weight="700">For every version of every document</text>
+
+    <rect x="30" y="410" width="200" height="60" rx="8" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+    <text x="130" y="436" text-anchor="middle" font-weight="700">DEK (AES-256)</text>
+    <text x="130" y="456" text-anchor="middle" font-size="12">random, one per version</text>
+
+    <line x1="230" y1="425" x2="420" y2="425" stroke="#000000" stroke-width="2" marker-end="url(#a)"/>
+    <text x="325" y="415" text-anchor="middle" font-size="11.5">AES-256-GCM, AAD = doc_id|version</text>
+    <rect x="420" y="400" width="300" height="50" rx="8" fill="#f2f2f2" stroke="#000000" stroke-width="2"/>
+    <text x="570" y="422" text-anchor="middle" font-weight="700">Ciphertext file (blob storage)</text>
+    <text x="570" y="440" text-anchor="middle" font-size="12">+ SHA-256 in document_versions</text>
+
+    <line x1="230" y1="455" x2="420" y2="490" stroke="#000000" stroke-width="2" marker-end="url(#a)"/>
+    <text x="300" y="490" text-anchor="middle" font-size="11.5">AAD = doc_id|version|meta</text>
+    <rect x="420" y="465" width="300" height="50" rx="8" fill="#f2f2f2" stroke="#000000" stroke-width="2"/>
+    <text x="570" y="495" text-anchor="middle" font-weight="700">enc_metadata (file name, type)</text>
+
+    <line x1="130" y1="470" x2="130" y2="580" stroke="#000000" stroke-width="2" marker-end="url(#a)"/>
+    <text x="140" y="530" font-size="11.5">RSA-OAEP with each</text>
+    <text x="140" y="546" font-size="11.5">member's enc_pub</text>
+    <rect x="30" y="580" width="420" height="60" rx="8" fill="#f2f2f2" stroke="#000000" stroke-width="2"/>
+    <text x="45" y="606" font-weight="700">document_keys: one wrapped DEK per member</text>
+    <text x="45" y="626" font-size="13">teacher · HOD · print office (admin: none)</text>
+
+    <rect x="780" y="400" width="590" height="115" rx="8" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+    <text x="795" y="426" font-weight="700">Author's signature (sig_priv, ECDSA P-256 / SHA-256)</text>
+    <text x="795" y="450" font-size="13">message = "examvault-v1" | doc_id | version | SHA-256(ciphertext)</text>
+    <text x="795" y="470" font-size="13">          | SHA-256(enc_metadata) | nonce</text>
+    <text x="795" y="496" font-size="13">checked by the server on upload and by every reader on download</text>
+    <line x1="720" y1="455" x2="778" y2="455" stroke="#000000" stroke-width="2" marker-end="url(#a)"/>
+
+    <rect x="500" y="580" width="870" height="150" rx="8" fill="#f2f2f2" stroke="#000000"/>
+    <text x="515" y="606" font-weight="700">Lifecycle</text>
+    <text x="515" y="630" font-size="13">Password change: new MK and KEK, private keys re-wrapped. No document is re-encrypted.</text>
+    <text x="515" y="652" font-size="13">New version or revocation: a new DEK, wrapped only for the current members (re-encryption).</text>
+    <text x="515" y="674" font-size="13">Deletion: every wrapped DEK is deleted, so the ciphertext can never be opened again (crypto-shredding).</text>
+    <text x="515" y="696" font-size="13">Password and recovery code both lost: keys are gone. By design there is no administrator backdoor.</text>
+    <text x="515" y="718" font-size="13">Server secrets: separate keys for the audit HMAC, checkpoint signing (Ed25519), TOTP encryption, fake salts.</text>
+  </g>
+</svg>

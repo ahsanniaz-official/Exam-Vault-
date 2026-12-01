@@ -1,0 +1,58 @@
+# Scenario 7: someone tries to alter or remove audit records
+# ExamVault Part 3 evidence, 2026-11-21 16:29. Own application, controlled test accounts and data.
+
+7a. Someone opens the database file directly (sqlite3) and tries to change audit records:
+  UPDATE audit_log SET outcome='success'   -> audit_log is append-only: UPDATE is not allowed
+CHECK PASS: direct file access: UPDATE audit_log SET outcome='success': expected True, actual True
+  DELETE FROM audit_log                    -> audit_log is append-only: DELETE is not allowed
+CHECK PASS: direct file access: DELETE FROM audit_log: expected True, actual True
+  DELETE FROM audit_log WHERE seq = 1      -> audit_log is append-only: DELETE is not allowed
+CHECK PASS: direct file access: DELETE FROM audit_log WHERE seq = 1: expected True, actual True
+CHECK PASS: verification before any tampering: expected True, actual True
+SCREENSHOT: evidence/s7_verify_intact.png
+
+7b. The newest record (written after the last checkpoint) is deleted.
+[admin] POST /api/admin/audit/checkpoint  ->  200  {"seq":143}
+[ta] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b  ->  404  {"detail":"Document not found"}
+  Record 144 deleted. Verifying straight away, before anything else is logged:
+[admin] POST /api/admin/audit/verify  ->  200  {"ok":true,"records":143,"checkpoints":2,"first_bad_seq":null,"problems":[]}
+CHECK PASS: LIMITATION: deleted newest record detected before any new record exists: expected False, actual False
+  The verification run itself was logged. Verifying again:
+[admin] POST /api/admin/audit/verify  ->  200  {"ok":false,"records":144,"checkpoints":2,"first_bad_seq":144,"problems":["records 144..144 are missing (deleted)"]}
+CHECK PASS: deleted newest record detected once the next record is written: expected True, actual True
+
+7c. A rogue administrator tries to open the paper; later that record is deleted from the middle.
+[admin] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b  ->  404  {"detail":"Document not found"}
+[ta] GET /api/documents/e4299605-7bec-4c53-a236-cbbf1d97499b  ->  404  {"detail":"Document not found"}
+[admin] POST /api/admin/audit/checkpoint  ->  200  {"seq":149}
+  Record 148 (ACCESS_DENIED for it.admin) is deleted with triggers switched off.
+CHECK PASS: verification after deleting a record: expected True, actual True
+SCREENSHOT: evidence/s7_verify_tampered.png
+[admin] POST /api/admin/audit/verify  ->  200  {"ok":false,"records":149,"checkpoints":3,"first_bad_seq":144,"problems":["records 144..144 are missing (deleted)","records 148..148 are missing (deleted)","record 149: link to the previous record is broken"]}
+CHECK PASS: deleted record reported as missing: expected True, actual True
+
+7d. A record is edited: a failed login is changed to 'success'.
+[teacher] POST /api/prelogin  ->  200  {"salt":"iPBW8ZYK6r1RkYiEqkrkQg==","kdf":{"alg":"argon2id","m_kib":8192,"t":1,"p":1}}
+[teacher] POST /api/login  ->  401  {"detail":"Invalid email or password, or the account is temporarily locked"}
+[admin] POST /api/admin/audit/verify  ->  200  {"ok":false,"records":152,"checkpoints":3,"first_bad_seq":144,"problems":["records 144..144 are missing (deleted)","records 148..148 are missing (deleted)","record 149: link to the previous record is broken","record 154: content does not match its MAC (modifie
+CHECK PASS: edited record reported as modified: expected True, actual True
+
+7e. The newest records, including a checkpointed one, are cut off.
+[admin] POST /api/admin/audit/checkpoint  ->  200  {"seq":156}
+[admin] POST /api/admin/audit/verify  ->  200  {"ok":false,"records":152,"checkpoints":4,"first_bad_seq":144,"problems":["records 144..144 are missing (deleted)","records 148..148 are missing (deleted)","record 149: link to the previous record is broken","record 154: content does not match its MAC (modifie
+CHECK PASS: truncation reported by the signed checkpoint: expected True, actual True
+
+Final verification report:
+{
+ "ok": false,
+ "records": 152,
+ "checkpoints": 4,
+ "first_bad_seq": 144,
+ "problems": [
+  "records 144..144 are missing (deleted)",
+  "records 148..148 are missing (deleted)",
+  "record 149: link to the previous record is broken",
+  "record 154: content does not match its MAC (modified)",
+  "checkpoint at record 156: record no longer exists (log truncated)"
+ ]
+}
